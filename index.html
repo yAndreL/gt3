@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GT3 em camadas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: an unofficial study of a real race car, a hushed studio at night
+   IDEA a race team's technical walkaround: turntable, cutaway into layers, launch game, top-down plan
+   PICTURE the real 3D model (57 parts) that the scroll orbits, opens in six layers and draws as a plan
+   COLOUR graphite #0b0b0d ground, bone #f1eee8 ink, livery red as the accent, blueprint #0c2c4e
+   TYPE Archivo expanded 800-900 for display, Archivo for text
+   LAYOUT laptop: car fills the screen, copy in a quiet left column; phone: car in the top half, copy below */
+:root{color-scheme:dark;--bg:#0b0b0d;--bg2:#141417;--ink:#f1eee8;--mute:#aaa59d;--line:rgba(241,238,232,.14);--acc:#ff4a2e}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+p{margin:0}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.d{font-stretch:125%;font-weight:800;line-height:1;letter-spacing:-.02em;text-transform:uppercase;text-wrap:balance;margin:0}
+h2.d{font-size:clamp(30px,3.6vw,48px)}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;display:block}
+#ov,#tags{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:hidden}
+.bpg{position:fixed;inset:0;z-index:0;opacity:0;pointer-events:none;background-color:#0c2c4e;background-image:linear-gradient(rgba(170,210,255,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(170,210,255,.13) 1px,transparent 1px),linear-gradient(rgba(170,210,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(170,210,255,.05) 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px}
+#ld{position:fixed;inset:0;z-index:30;background:var(--bg);display:grid;place-items:center}
+.ldi{display:grid;gap:14px;justify-items:center;width:min(320px,70vw)}
+.ldw{font-stretch:125%;font-weight:900;font-size:34px;letter-spacing:-.03em}
+.ldbar{width:100%;height:2px;background:var(--line);overflow:hidden}
+.ldbar i{display:block;height:100%;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+#ldpct{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.nav{position:fixed;inset:0 0 auto;z-index:10;display:flex;align-items:center;gap:28px;padding:12px max(4vw,16px);background:linear-gradient(var(--bg) 30%,rgba(11,11,13,0))}
+.logo{font-stretch:125%;font-weight:900;font-size:18px;white-space:nowrap;text-decoration:none;letter-spacing:-.02em}
+.links{display:flex;gap:22px;margin-left:auto;font-size:15px}
+.links a{text-decoration:none;color:var(--mute);padding:10px 0}
+.links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:700 15px/1 Archivo,Arial,sans-serif;text-decoration:none;cursor:pointer}
+@media (max-width:860px){.links{display:none}.nav .btn{margin-left:auto}}
+.hero{position:relative;height:100svh;min-height:600px;overflow:hidden}
+.arc{position:absolute;z-index:0;left:50%;top:0;width:170vw;height:57svh;transform:translateX(-50%);pointer-events:none}
+.arc::before,.arc::after{content:"";position:absolute;inset:0}
+.arc::before{background:radial-gradient(ellipse 50% 100% at 50% 0,transparent 97.2%,rgba(255,250,245,.95) 99%,transparent 100%);filter:blur(1px)}
+.arc::after{background:radial-gradient(ellipse 50% 100% at 50% 0,transparent 78%,color-mix(in srgb,var(--acc) 70%,transparent) 98%,transparent 100.6%);filter:blur(28px)}
+.word{position:absolute;z-index:0;inset:clamp(92px,17svh,180px) 0 auto;display:flex;justify-content:center;font-stretch:125%;font-weight:900;font-size:clamp(110px,27vw,440px);line-height:.82;letter-spacing:-.045em;pointer-events:none;user-select:none}
+.word span{display:inline-block;background:linear-gradient(180deg,#f6f3ee 8%,rgba(246,243,238,.2) 60%,rgba(246,243,238,0) 92%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hgrid{position:absolute;z-index:2;left:0;right:0;bottom:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:22px 48px;padding:0 max(4vw,16px) clamp(22px,4svh,44px)}
+.hcopy{max-width:560px;display:grid;gap:12px}
+.hero h1{font-size:clamp(28px,min(3.2vw,5.6svh),46px)}
+.ln{display:block;overflow:hidden;padding-bottom:.05em}
+.ln>span{display:inline-block}
+.sub{color:var(--mute);font-size:17px;max-width:46ch}
+.note{font-size:13px;color:var(--mute)}
+.hside{display:grid;gap:18px;justify-items:end}
+.stats{display:flex;flex-wrap:wrap;gap:12px 28px;margin:0}
+.stats div{display:flex;flex-direction:column-reverse}
+.stats dt{font-size:13px;color:var(--mute)}
+.stats dd{margin:0;font-stretch:125%;font-weight:800;font-size:clamp(22px,2.1vw,30px);white-space:nowrap}
+.paint{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;font-size:14px;color:var(--mute)}
+.sw{display:flex;gap:8px}
+.s{width:44px;height:44px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer;background-color:var(--c);background-image:radial-gradient(circle at 34% 28%,color-mix(in srgb,var(--c) 55%,#fff),var(--c) 52%,color-mix(in srgb,var(--c) 60%,#000));box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.s[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--bg)}
+@media (max-width:760px){.arc{width:300vw;height:47svh}.hgrid{grid-template-columns:minmax(0,1fr)}.hside{justify-items:start}.word{inset:21svh 0 auto}.sub{font-size:16px}}
+.pinsec{position:relative}
+#detalhes{height:420vh}
+#camadas{height:340vh}
+#planta{height:300vh}
+.pin{position:sticky;top:0;z-index:2;height:100svh;display:flex;align-items:center;padding:84px max(4vw,16px) 28px;pointer-events:none}
+.col{pointer-events:auto;width:min(430px,38vw);display:grid;gap:16px}
+.col>p{color:var(--mute)}
+.beats,.layers,.tries{list-style:none;margin:0;padding:0}
+.beats{display:grid;gap:2px}
+.beats li{padding:12px 0 12px 16px;border-left:2px solid var(--line);opacity:.5;transition:opacity .4s,border-color .4s}
+.beats li.on{opacity:1;border-color:var(--acc)}
+.beats b{font-stretch:125%;font-weight:800;font-size:19px;text-transform:uppercase}
+.beats p{color:var(--mute);margin-top:2px}
+.layers{display:grid}
+.layers li{display:grid;gap:0;padding:8px 0;border-top:1px solid var(--line)}
+.layers b{font-weight:700}
+.layers p{grid-column:1/-1;color:var(--mute);font-size:15px}
+@media (max-width:760px){.pin{align-items:flex-end;padding:64px 16px 18px}.col{width:100%;padding-top:26px;background:linear-gradient(rgba(11,11,13,0),var(--bg) 24px)}.beats b{font-size:17px}.layers p{font-size:14px}}
+.launch{position:relative;z-index:2;min-height:100svh;display:flex;align-items:center;padding:96px max(4vw,16px) 48px}
+.lcol{width:min(450px,40vw);display:grid;gap:16px}
+.lcol>p{color:var(--mute)}
+.hud{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:8px 18px;align-items:center;padding:14px 18px;border:1px solid var(--line);border-radius:22px;background:rgba(20,20,23,.78)}
+#gauge{width:100%;max-width:300px;display:block}
+.g-base,.g-ok,.g-red{fill:none;stroke-width:9}
+.g-base{stroke:rgba(241,238,232,.14)}
+.g-ok{stroke:#3fd68a}
+.g-red{stroke:#ff3b2f}
+.g-tk{stroke:var(--ink);stroke-width:2}
+.g-tk2{stroke:var(--mute);stroke-width:1}
+.g-n{fill:var(--mute);font-size:19px;text-anchor:middle;dominant-baseline:middle}
+.g-spd{fill:var(--ink);font-size:44px;font-weight:800;font-stretch:125%;text-anchor:middle;font-variant-numeric:tabular-nums}
+.g-u{fill:var(--mute);font-size:16px;text-anchor:middle}
+.g-nd{stroke:var(--acc);stroke-width:3;stroke-linecap:round}
+.g-hub{fill:var(--ink)}
+.read{display:grid;gap:14px}
+.read span{display:block;font-size:13px;color:var(--mute)}
+.read b{display:block;font-stretch:125%;font-weight:800;font-size:clamp(20px,2vw,26px);white-space:nowrap;font-variant-numeric:tabular-nums}
+.st{min-height:3.1em;color:var(--ink)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px}
+.go{flex:1 1 220px;min-height:56px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:800 16px/1 Archivo,Arial,sans-serif;font-stretch:125%;text-transform:uppercase;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:background .2s,color .2s}
+.go.on{background:var(--acc);color:#fff}
+.ghost{min-height:56px;padding:0 20px;border:1px solid rgba(241,238,232,.28);border-radius:999px;background:var(--bg);color:var(--ink);font:600 15px/1 Archivo,Arial,sans-serif;cursor:pointer}
+.kbd{font-size:14px;color:var(--mute)}
+.tries{display:grid;gap:4px;font-size:15px}
+.tries li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:6px}
+.tries li span{color:var(--mute)}
+.tries b{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (hover:none){.kbd{display:none}}
+@media (max-width:760px){.launch{align-items:flex-end;padding:40svh 16px 40px}.lcol{width:100%;padding-top:24px;background:linear-gradient(rgba(11,11,13,0),var(--bg) 24px)}.hud{padding:12px}}
+.solid{position:relative;z-index:4;background:var(--bg)}
+.band{padding:clamp(56px,8vw,112px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lotes .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px 64px;align-items:center}
+.lotes .wrap>div:first-child{display:grid;gap:16px}
+.lotes p{color:var(--mute);max-width:52ch}
+.cnt{display:flex;align-items:baseline;gap:8px;font-stretch:125%;font-weight:900;font-size:clamp(64px,9vw,128px);line-height:.9;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.cnt small{font-size:.3em;color:var(--mute);letter-spacing:0}
+.cells{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:3px;margin:20px 0 12px}
+.cells i{aspect-ratio:1;border-radius:2px;background:rgba(241,238,232,.12)}
+.cells i.on{background:var(--acc)}
+.lotes .cap{color:var(--ink)}
+@media (max-width:760px){.lotes .wrap{grid-template-columns:minmax(0,1fr)}.cells{gap:2px}}
+.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(160px,auto);gap:14px;margin-top:36px}
+.b{background:var(--bg2);border:1px solid var(--line);border-radius:24px;padding:22px;display:grid;align-content:space-between;gap:16px}
+.b h3{margin:0;font-size:15px;font-weight:600;color:var(--mute)}
+.b .big{color:var(--ink);font-stretch:112%;font-weight:800;font-size:clamp(24px,2.1vw,30px);line-height:1.05;letter-spacing:-.02em}
+.b p{color:var(--mute)}
+.b dl{margin:0;display:grid;gap:8px}
+.b dl div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:8px}
+.b dt{color:var(--mute)}
+.b dd{margin:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.motor{grid-row:span 2;grid-column:span 2}
+.motor .big{font-size:clamp(30px,3.4vw,48px);font-stretch:125%}
+.perf{grid-column:span 2}
+.dim{grid-column:span 2}
+@media (max-width:900px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.motor,.perf,.dim{grid-column:span 2}.motor{grid-row:auto}}
+@media (max-width:520px){.bento{grid-template-columns:minmax(0,1fr)}.motor,.perf,.dim{grid-column:auto}}
+.res .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px 64px;align-items:start}
+.res .wrap>div{display:grid;gap:16px}
+.res .wrap>div p{color:var(--mute);max-width:46ch}
+.rf{display:grid;gap:14px}
+.rf label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.rf input,.rf select{font:inherit;font-size:16px;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid rgba(241,238,232,.3);background:var(--bg2);color:var(--ink);width:100%}
+.cred{display:grid;gap:14px;color:var(--mute);font-size:15px}
+.cred b{color:var(--ink)}
+.cred a{color:var(--ink)}
+@media (max-width:760px){.res .wrap{grid-template-columns:minmax(0,1fr)}}
+.foot{padding:48px max(4vw,16px) 28px;border-top:1px solid var(--line);overflow:hidden}
+.fw{font-stretch:125%;font-weight:900;font-size:clamp(72px,19vw,320px);line-height:.8;letter-spacing:-.045em;color:transparent;-webkit-text-stroke:1px rgba(241,238,232,.35);margin:0 0 28px;white-space:nowrap}
+.fgrid{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px;color:var(--mute);font-size:14px}
+.tag{position:absolute;left:0;top:0;padding:6px 10px;border-radius:8px;background:rgba(11,11,13,.8);border:1px solid var(--line);font-size:13px;font-weight:600;white-space:nowrap;opacity:0}
+.tag.lay{font-stretch:125%;font-weight:800;text-transform:uppercase}
+.tag.dm{background:#0c2c4e;border-color:rgba(214,236,255,.45);color:#d6ecff;font-variant-numeric:tabular-nums}
+#ov line{stroke:rgba(241,238,232,.75);stroke-width:1}
+#ov .dl{stroke:#d6ecff}
+#ov circle{fill:var(--acc)}
+.no3d .bpg,.no3d #gl{display:none}
+</style>
+
+</head>
+<body>
+<div id="ld" role="status" aria-label="Carregando"><div class="ldi"><span class="ldw">GT3</span><span class="ldbar"><i id="ldbar"></i></span><span id="ldpct">Carregando o modelo 3D</span></div></div>
+<div class="bpg" id="bpg" aria-hidden="true"></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<svg id="ov" aria-hidden="true"></svg>
+<div id="tags" aria-hidden="true"></div>
+
+<header class="nav">
+  <a class="logo" href="#hero">GT3 em camadas</a>
+  <nav class="links" aria-label="Seções">
+    <a href="#detalhes">Detalhes</a><a href="#camadas">Camadas</a><a href="#largada">Largada</a><a href="#planta">Planta</a><a href="#ficha">Ficha</a>
+  </nav>
+  <a class="btn" href="#creditos">Créditos</a>
+</header>
+
+<main>
+  <section id="hero" class="hero">
+    <div class="arc" aria-hidden="true"></div>
+    <div class="word" aria-hidden="true"><span>G</span><span>T</span><span>3</span></div>
+    <div class="hgrid">
+      <div class="hcopy">
+        <h1 class="d"><span class="ln"><span>Mercedes-AMG</span></span><span class="ln"><span>GT3 Evo, aberto</span></span><span class="ln"><span>peça por peça.</span></span></h1>
+        <p class="sub fx">Um modelo 3D real, com 57 peças separadas, que a rolagem gira, desmonta em camadas e desenha em planta.</p>
+        <p class="note fx">Estudo não oficial, sem relação com a Mercedes-AMG nem com a Red Bull. Modelo 3D de vecarz, CC BY 4.0.</p>
+      </div>
+      <div class="hside fx">
+        <dl class="stats">
+          <div><dt>V8 aspirado</dt><dd>6,2 L</dd></div>
+          <div><dt>Conforme o BoP</dt><dd>~550 cv</dd></div>
+          <div><dt>Peso</dt><dd>1.285 kg</dd></div>
+        </dl>
+        <div class="paint"><span id="pname">Pintura: Livery original</span><div class="sw" id="sw" role="group" aria-label="Pintura"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="detalhes" class="pinsec">
+    <div class="pin"><div class="col">
+      <h2 class="d">Uma volta em câmera lenta.</h2>
+      <ol class="beats" id="beats">
+        <li class="on"><b>Frente</b><p>O V8 fica atrás do eixo dianteiro, no esquema de motor central-dianteiro. Na ponta, splitter de carbono e faróis de LED.</p></li>
+        <li><b>Lado</b><p>Rodas forjadas de 18 polegadas e discos de freio de 390 mm na frente e 355 mm atrás.</p></li>
+        <li><b>Traseira</b><p>O câmbio sequencial de 6 marchas fica no eixo traseiro e se liga ao motor por um tubo de torque de carbono.</p></li>
+      </ol>
+    </div></div>
+  </section>
+
+  <section id="camadas" class="pinsec">
+    <div class="pin"><div class="col">
+      <h2 class="d">Seis camadas, como saem do modelo.</h2>
+      <ul class="layers">
+        <li><b>Vidros e lentes</b><p>Para-brisa, janelas e lentes dos faróis e lanternas.</p></li>
+        <li><b>Carroceria</b><p>Os cinco painéis com a pintura, para-choques, splitter, asa e difusor.</p></li>
+        <li><b>Cockpit</b><p>Banco, volante, console, pedais e rede de segurança.</p></li>
+        <li><b>Gaiola e suspensão</b><p>Gaiola de proteção e braços duplos nas quatro rodas.</p></li>
+        <li><b>Motor e transmissão</b><p>O V8, os radiadores, o escapamento e o eixo até o câmbio traseiro.</p></li>
+        <li><b>Rodas e freios</b><p>Pneus, rodas, discos e pinças, que se afastam para os lados.</p></li>
+      </ul>
+    </div></div>
+  </section>
+
+  <section id="largada" class="launch">
+    <div class="lcol">
+      <h2 class="d">Jogo de largada.</h2>
+      <p>Segure o botão para subir o giro e solte com o ponteiro na faixa verde, entre 5.800 e 6.800 rpm. Abaixo disso o motor afoga; acima, os pneus patinam. É um jogo: o giro e as penalidades são inventados, e só o tempo-base de 3,0 s vem da ficha da Mercedes-AMG.</p>
+      <div class="hud">
+        <svg id="gauge" viewBox="0 0 300 222" role="img" aria-label="Conta-giros e velocímetro"></svg>
+        <div class="read">
+          <div><span>Tempo de 0 a 100</span><b id="tm">0,00 s</b></div>
+          <div><span>Seu melhor</span><b id="best">—</b></div>
+        </div>
+      </div>
+      <p id="st" class="st" aria-live="polite">Pronto. Segure para começar.</p>
+      <div class="ctl">
+        <button id="go" class="go" type="button">Segure para acelerar</button>
+        <button id="snd" class="ghost" type="button" aria-pressed="false">Som desligado</button>
+      </div>
+      <p class="kbd">Também funciona segurando a barra de espaço.</p>
+      <ol id="tries" class="tries" aria-label="Últimas largadas"></ol>
+    </div>
+  </section>
+
+  <section id="planta" class="pinsec">
+    <div class="pin"><div class="col">
+      <h2 class="d">Visto de cima.</h2>
+      <p>As arestas de cada peça viram linhas de planta. O entre-eixos do modelo bate com os 2.630 mm da plataforma do AMG GT.</p>
+      <p>Comprimento, largura e entre-eixos ficam cotados na própria planta.</p>
+    </div></div>
+  </section>
+
+  <section id="ficha" class="solid band">
+    <div class="wrap">
+      <h2 class="d">Ficha do carro de corrida.</h2>
+      <div class="bento">
+        <article class="b motor"><h3>Motor</h3><p class="big">V8 6,2 L aspirado</p><dl><div><dt>Cilindrada</dt><dd>6.208 cm³</dd></div><div><dt>Potência</dt><dd>~550 cv a 7.300 rpm</dd></div><div><dt>Torque</dt><dd>~650 Nm a 4.800 rpm</dd></div><div><dt>Observação</dt><dd>varia com o BoP</dd></div></dl></article>
+        <article class="b perf"><h3>Transmissão</h3><dl><div><dt>Câmbio</dt><dd>sequencial, 6 marchas</dd></div><div><dt>Posição</dt><dd>eixo traseiro (transaxle)</dd></div><div><dt>Ligação ao motor</dt><dd>tubo de torque de carbono</dd></div></dl></article>
+        <article class="b"><h3>Peso</h3><p class="big">1.285 kg</p><p>tanque de segurança de 120 litros</p></article>
+        <article class="b"><h3>Suspensão</h3><p class="big">Braços duplos</p><p>na frente e atrás, com amortecedores ajustáveis</p></article>
+        <article class="b"><h3>Freios</h3><p class="big">390 / 355 mm</p><p>discos na frente e atrás, com ABS ajustável</p></article>
+        <article class="b"><h3>Rodas e pneus</h3><p class="big">18 pol.</p><p>forjadas; pneus 325/680-18 na frente e 325/705-18 atrás</p></article>
+        <article class="b dim"><h3>Dimensões</h3><dl><div><dt>Comprimento</dt><dd>4.746 mm</dd></div><div><dt>Largura</dt><dd>~2.050 mm</dd></div><div><dt>Altura</dt><dd>~1.237 mm</dd></div><div><dt>Entre-eixos</dt><dd>2.630 mm</dd></div></dl></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="creditos" class="solid band res">
+    <div class="wrap">
+      <div>
+        <h2 class="d">Créditos e fontes.</h2>
+        <p>Página de estudo não oficial. Mercedes-AMG, AMG e Red Bull são marcas dos seus donos; esta página não tem relação com eles.</p>
+      </div>
+      <div class="cred">
+        <p><b>Modelo 3D:</b> “Mercedes AMG GT3 Evo 2020” por <a href="https://sketchfab.com/heynic">vecarz</a>, a partir do modelo original de Gin Kern Creative Cloud, sob licença <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="https://sketchfab.com/3d-models/mercedes-amg-gt3-evo-2020-wwwvecarzcom-39e77243109f4e5cb7134b6f31c8f619">Página do modelo</a>. Alterações: arquivo comprimido, peças reagrupadas em camadas e opção de pintura lisa.</p>
+        <p><b>Dados técnicos:</b> <a href="https://www.carsales.com.au/editorial/details/mercedes-amg-gt3-racer-upgraded-119115">carsales</a> (motor, câmbio, peso, freios, pneus, comprimento), <a href="https://hauptracingteam.de/en/mercedes-amg-gt3.html">Haupt Racing Team</a> (potência e torque), <a href="https://www.mercedes-amg.com/en/home/vehicles/customer-racing/mercedes-amg-gt3.html">Mercedes-AMG</a> (transaxle e tubo de torque), <a href="https://mercedes-amg.com/en/mercedes-amg-gt3">Mercedes-AMG GT3</a> (0 a 100 km/h em 3,0 s), <a href="https://lapmeta.com/en/vi/22302">LapMeta</a> (largura e altura, aproximadas), <a href="https://www.wikipedia.com/wiki/AMG_GT">Wikipedia</a> (entre-eixos da plataforma AMG GT).</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="solid foot">
+  <p class="fw" aria-hidden="true">GT3</p>
+  <div class="fgrid"><span>Estudo de vista explodida com three.js e anime.js.</span><span>Sem relação com a Mercedes-AMG ou a Red Bull.</span></div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/animejs@4.0.2/lib/anime.umd.min.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const A = window.anime || null;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const sstep = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+const D2R = Math.PI / 180, NS = 'http://www.w3.org/2000/svg';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt = (v, d = 2) => v.toFixed(d).replace('.', ',');
+const fmtInt = v => Math.round(v).toLocaleString('pt-BR');
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+const ld = $('#ld'), ldBar = $('#ldbar'), ldPct = $('#ldpct');
+const setLd = (p, txt) => { ldBar.style.transform = `scaleX(${p / 100})`; if (txt) ldPct.textContent = txt; };
+setLd(5);
+
+/* ---------- paint ---------- */
+const PAINTS = [
+  { id: 'livery', name: 'Livery original', paint: null, sw: 'conic-gradient(#1b2a6b 0 40%,#e0262f 0 62%,#ffcc00 0 78%,#1b2a6b 0)', acc: '#e8303a' },
+  { id: 'prata', name: 'Prata', paint: '#b9bdc3', acc: '#d7dbe2' },
+  { id: 'preto', name: 'Preto', paint: '#121316', acc: '#9aa0aa' },
+  { id: 'branco', name: 'Branco', paint: '#e8e7e2', acc: '#f4f1ea' }
+];
+const sw = $('#sw');
+sw.innerHTML = PAINTS.map(p => `<button type="button" class="s" data-id="${p.id}" aria-label="${p.name}" aria-pressed="false" style="--c:${p.paint || '#1b2a6b'};${p.sw ? `background:${p.sw}` : ''}"></button>`).join('');
+let liveries = [], paintId = store.get('gt3-pintura') || 'livery';
+function setPaint(id) {
+  const p = PAINTS.find(q => q.id === id) || PAINTS[0];
+  paintId = p.id;
+  document.documentElement.style.setProperty('--acc', p.acc);
+  $('#pname').textContent = 'Pintura: ' + p.name;
+  for (const b of sw.children) b.setAttribute('aria-pressed', b.dataset.id === p.id);
+  for (const L of liveries) {
+    const m = L.m;
+    if (p.paint) { m.map = null; m.color.set(p.paint); m.metalness = .55; m.roughness = .3; if ('clearcoat' in m) { m.clearcoat = 1; m.clearcoatRoughness = .05; } }
+    else { m.map = L.map; m.color.copy(L.color); m.metalness = L.metalness; m.roughness = L.roughness; if ('clearcoat' in m) { m.clearcoat = L.cc; m.clearcoatRoughness = L.ccr; } }
+    m.needsUpdate = true;
+  }
+  store.set('gt3-pintura', p.id);
+}
+sw.addEventListener('click', e => {
+  const b = e.target.closest('.s'); if (!b) return;
+  setPaint(b.dataset.id);
+  if (A && !reduce) A.animate(b, { scale: { from: .78, to: 1 }, duration: 700, ease: 'outElastic(1, .55)' });
+});
+setPaint(paintId);
+
+/* ---------- gauge ---------- */
+const G = $('#gauge'), gcx = 150, gcy = 150, GR = 118, MAXR = 9000;
+const gAng = r => 150 + 240 * clamp(r / MAXR);
+const gPt = (a, rad) => [gcx + rad * Math.cos(a * D2R), gcy + rad * Math.sin(a * D2R)];
+const gArc = (r1, r2, rad) => { const a1 = gAng(r1), a2 = gAng(r2), [x1, y1] = gPt(a1, rad), [x2, y2] = gPt(a2, rad); return `M${x1.toFixed(1)} ${y1.toFixed(1)}A${rad} ${rad} 0 ${a2 - a1 > 180 ? 1 : 0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`; };
+{
+  let s = `<path class="g-base" d="${gArc(0, 9000, GR)}"/><path class="g-ok" d="${gArc(5800, 6800, GR)}"/><path class="g-red" d="${gArc(7800, 9000, GR)}"/>`;
+  for (let r = 0; r <= MAXR; r += 500) {
+    const a = gAng(r), big = r % 1000 === 0, [x1, y1] = gPt(a, GR - (big ? 17 : 10)), [x2, y2] = gPt(a, GR - 5);
+    s += `<line class="${big ? 'g-tk' : 'g-tk2'}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
+    if (big) { const [tx, ty] = gPt(a, GR - 33); s += `<text class="g-n" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}">${r / 1000}</text>`; }
+  }
+  s += `<text class="g-u" x="150" y="108">rpm × 1000</text><text class="g-spd" id="spd" x="150" y="203">0</text><text class="g-u" x="150" y="221">km/h</text>`;
+  s += `<g id="nd"><line class="g-nd" x1="${gcx}" y1="${gcy}" x2="${gcx + GR - 14}" y2="${gcy}"/><circle class="g-hub" cx="${gcx}" cy="${gcy}" r="7"/></g>`;
+  G.innerHTML = s;
+}
+const nd = $('#nd'), spdEl = $('#spd'), tmEl = $('#tm'), bestEl = $('#best'), stEl = $('#st'), triesEl = $('#tries'), goBtn = $('#go'), sndBtn = $('#snd'), launchEl = $('#largada');
+
+/* ---------- launch game ---------- */
+const BASE = 3.0;
+const LS = { mode: 'idle', rpm: 900, spd: 0, t: 0, hold: 0, tgt: BASE, lr: 0, fin: 0 };
+let tries = [], best = parseFloat(store.get('gt3-best')) || 0;
+if (best) bestEl.textContent = fmt(best) + ' s';
+const say = t => { stEl.textContent = t; };
+function press() {
+  if (LS.mode === 'run' || LS.mode === 'hold') return;
+  LS.mode = 'hold'; LS.hold = 0; LS.spd = 0; goBtn.classList.add('on');
+  say('Segurando. Solte com o ponteiro na faixa verde.');
+  if (soundOn) startAudio();
+}
+function release() {
+  if (LS.mode !== 'hold') return;
+  goBtn.classList.remove('on');
+  const r = LS.rpm;
+  if (r < 2600) { LS.mode = 'idle'; say('Soltou cedo demais. Segure até o ponteiro chegar na faixa verde.'); return; }
+  let pen, msg;
+  if (r < 5800) { pen = (5800 - r) / 1000 * .75; msg = 'Afogou: com giro baixo o motor engasgou na saída.'; }
+  else if (r > 6800) { pen = (r - 6800) / 1000 * .9; msg = 'Patinou: giro alto demais, os pneus traseiros perderam tração.'; }
+  else { pen = Math.abs(r - 6300) / 500 * .04; msg = 'Largada limpa.'; }
+  Object.assign(LS, { mode: 'run', t: 0, lr: r, tgt: BASE + pen + Math.random() * .02, msg });
+  say('Acelerando...');
+}
+function finish() {
+  LS.mode = 'done'; LS.fin = LS.tgt;
+  tries.unshift({ t: LS.tgt, r: LS.lr }); tries = tries.slice(0, 5);
+  triesEl.innerHTML = tries.map(x => `<li><b>${fmt(x.t)} s</b><span>soltou a ${fmtInt(Math.round(x.r / 50) * 50)} rpm</span></li>`).join('');
+  let extra = '';
+  if (!best || LS.tgt < best) { best = LS.tgt; store.set('gt3-best', best.toFixed(3)); bestEl.textContent = fmt(best) + ' s'; extra = ' Novo recorde seu.'; }
+  say(`${LS.msg} ${fmt(LS.tgt)} s de 0 a 100.${extra} Segure de novo para repetir.`);
+  if (A && !reduce) A.animate(tmEl, { scale: { from: 1.25, to: 1 }, duration: 700, ease: 'outElastic(1, .5)' });
+}
+function tickLaunch(dt) {
+  if (LS.mode === 'hold') {
+    LS.hold += dt;
+    LS.rpm = 900 + 8100 * (1 - Math.exp(-LS.hold * .9));
+    if (LS.rpm > 8820) LS.rpm = Math.sin(LS.hold * 42) > 0 ? 8950 : 8550;
+  } else if (LS.mode === 'run') {
+    LS.t += dt;
+    const q = clamp(LS.t / LS.tgt);
+    LS.spd = 100 * (1 - Math.pow(1 - q, 1.5));
+    LS.rpm = LS.spd < 60 ? lerp(Math.min(LS.lr, 7000) * .9, 8600, LS.spd / 60) : lerp(6000, 7900, (LS.spd - 60) / 40);
+    if (q >= 1) finish();
+  } else {
+    LS.rpm += (900 - LS.rpm) * (1 - Math.exp(-dt * 3));
+    LS.spd *= Math.exp(-dt * .7);
+  }
+  nd.setAttribute('transform', `rotate(${gAng(LS.rpm).toFixed(2)} ${gcx} ${gcy})`);
+  spdEl.textContent = Math.round(LS.spd);
+  tmEl.textContent = LS.mode === 'run' ? fmt(LS.t) + ' s' : LS.mode === 'done' ? fmt(LS.fin) + ' s' : '0,00 s';
+}
+goBtn.addEventListener('pointerdown', e => { e.preventDefault(); try { goBtn.setPointerCapture(e.pointerId); } catch (x) {} press(); });
+goBtn.addEventListener('pointerup', release);
+goBtn.addEventListener('pointercancel', release);
+goBtn.addEventListener('contextmenu', e => e.preventDefault());
+const inLaunch = () => { const r = launchEl.getBoundingClientRect(); return r.top < innerHeight * .6 && r.bottom > innerHeight * .4; };
+const isField = el => el && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName);
+addEventListener('keydown', e => { if (e.code !== 'Space' || isField(e.target) || !inLaunch()) return; e.preventDefault(); if (!e.repeat) press(); });
+addEventListener('keyup', e => { if (e.code === 'Space' && LS.mode === 'hold') { e.preventDefault(); release(); } });
+
+/* ---------- engine sound ---------- */
+let ac = null, eng = null, soundOn = false;
+function startAudio() {
+  try {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      const g = ac.createGain(), f = ac.createBiquadFilter(), sh = ac.createWaveShaper(), o1 = ac.createOscillator(), o2 = ac.createOscillator(), g2 = ac.createGain();
+      g.gain.value = 0; f.type = 'lowpass'; f.frequency.value = 600; f.Q.value = 3;
+      const c = new Float32Array(256); for (let i = 0; i < 256; i++) c[i] = Math.tanh((i / 128 - 1) * 2.6); sh.curve = c;
+      o1.type = 'sawtooth'; o2.type = 'square'; g2.gain.value = .45;
+      o1.connect(sh); o2.connect(g2); g2.connect(sh); sh.connect(f); f.connect(g); g.connect(ac.destination);
+      o1.start(); o2.start(); eng = { g, f, o1, o2 };
+    }
+    ac.resume().catch(() => {});
+  } catch (e) { ac = null; eng = null; sndBtn.textContent = 'Som indisponível'; }
+}
+sndBtn.addEventListener('click', () => {
+  soundOn = !soundOn;
+  sndBtn.setAttribute('aria-pressed', soundOn);
+  sndBtn.textContent = soundOn ? 'Som ligado' : 'Som desligado';
+  if (soundOn) startAudio();
+});
+function tickAudio() {
+  if (!eng) return;
+  const t = ac.currentTime, on = soundOn && inLaunch(), fr = LS.rpm / 60 * 3;
+  eng.o1.frequency.setTargetAtTime(fr, t, .03);
+  eng.o2.frequency.setTargetAtTime(fr / 2, t, .03);
+  eng.f.frequency.setTargetAtTime(280 + LS.rpm * .24, t, .05);
+  eng.g.gain.setTargetAtTime(on ? .045 + .1 * (LS.rpm / MAXR) : 0, t, .08);
+}
+
+/* ---------- beats ---------- */
+const beats = $$('#beats li');
+let beatIdx = 0;
+function setBeat(i) {
+  if (i === beatIdx) return;
+  beats[beatIdx].classList.remove('on'); beats[i].classList.add('on'); beatIdx = i;
+  if (A && !reduce) A.animate(beats[i].querySelector('b'), { translateX: { from: -10, to: 0 }, duration: 600, ease: 'outExpo' });
+}
+
+/* ---------- sections ---------- */
+const SEC = {};
+const secIds = ['hero', 'detalhes', 'camadas', 'largada', 'planta', 'ficha'];
+let W = innerWidth, H = innerHeight;
+function measure() {
+  W = innerWidth; H = innerHeight;
+  for (const id of secIds) { const el = document.getElementById(id), r = el.getBoundingClientRect(); SEC[id] = { top: r.top + scrollY, h: el.offsetHeight }; }
+}
+const secP = id => { const s = SEC[id]; const span = s.h - H; return span > 1 ? (scrollY - s.top) / span : (scrollY >= s.top ? 1 : 0); };
+
+/* ---------- intro ---------- */
+function intro() {
+  setLd(100);
+  if (!A || reduce) { ld.remove(); return; }
+  const lns = $$('.hero h1 .ln > span'), letters = $$('.word span'), fx = $$('.hero .fx');
+  for (const el of lns) el.style.transform = 'translateY(110%)';
+  for (const el of letters) { el.style.opacity = 0; el.style.transform = 'translateY(30%)'; }
+  for (const el of fx) el.style.opacity = 0;
+  A.animate(ld, { translateY: { to: '-100%' }, duration: 900, ease: 'inOutQuart', onComplete: () => ld.remove() });
+  A.animate(letters, { opacity: { from: 0, to: 1 }, translateY: { from: '30%', to: '0%' }, delay: A.stagger(80, { start: 520 }), duration: 1400, ease: 'outExpo' });
+  A.animate(lns, { translateY: { from: '110%', to: '0%' }, delay: A.stagger(90, { start: 760 }), duration: 1200, ease: 'outExpo' });
+  A.animate(fx, { opacity: { from: 0, to: 1 }, translateY: { from: 14, to: 0 }, delay: A.stagger(80, { start: 1000 }), duration: 1000, ease: 'outQuart' });
+}
+
+/* ---------- camera poses ---------- */
+const KB = { az: 34, el: 7, d: 8.6, ty: .55, fov: 30, sx: 0, sy: .03, mx: 0, my: -.14, spin: 0, ex: 0, bp: 0 };
+const K = (s, p, o) => ({ s, p, ...KB, ...o });
+const KF = [
+  K('hero', 0, { spin: 1 }),
+  K('detalhes', 0, { az: 50, el: 6, d: 8.4, sx: .17, sy: .03, my: -.17 }),
+  K('detalhes', .36, { az: 2, el: 3, d: 9, sx: .17, sy: .03, my: -.17 }),
+  K('detalhes', .7, { az: -124, el: 10, d: 8.6, ty: .6, sx: .16, sy: .03, my: -.17 }),
+  K('detalhes', 1, { az: -205, el: 14, d: 9, sx: .17, sy: .03, my: -.17 }),
+  K('camadas', 0, { az: -300, el: 16, d: 9.6, ty: .6, sx: .2, sy: .02, my: -.2 }),
+  K('camadas', .3, { az: -318, el: 18, d: 17.5, ty: 2.5, sx: .19, sy: 0, my: -.24, ex: 1 }),
+  K('camadas', .82, { az: -342, el: 14, d: 17, ty: 2.45, sx: .19, sy: 0, my: -.24, ex: 1 }),
+  K('camadas', 1, { az: -352, el: 6, d: 9.6, ty: .55, sx: .16, sy: .02, my: -.26 }),
+  K('largada', 0, { az: -360, el: 4, d: 9.6, ty: .55, sx: .16, sy: .02, my: -.29 }),
+  K('largada', 1, { az: -360, el: 4, d: 9.6, ty: .55, sx: .16, sy: .02, my: -.36 }),
+  K('planta', 0, { az: -360, el: 26, d: 9.8, ty: .4, sx: .15, sy: 0, my: -.2 }),
+  K('planta', .35, { az: -360, el: 88, d: 13, ty: 0, fov: 26, sx: .14, sy: 0, my: -.22, bp: 1 }),
+  K('planta', 1, { az: -360, el: 88, d: 13, ty: 0, fov: 26, sx: .14, sy: 0, my: -.22, bp: 1 })
+];
+const FIELDS = Object.keys(KB);
+function poseAt(y) {
+  const ys = KF.map(k => { const s = SEC[k.s]; return s.top + k.p * Math.max(0, s.h - H); });
+  if (y <= ys[0]) return KF[0];
+  if (y >= ys[ys.length - 1]) return KF[KF.length - 1];
+  let i = 0; while (i < KF.length - 2 && y > ys[i + 1]) i++;
+  const a = KF[i], b = KF[i + 1], span = ys[i + 1] - ys[i], t = span <= 0 ? 1 : sstep(0, 1, (y - ys[i]) / span), o = {};
+  for (const f of FIELDS) o[f] = lerp(a[f], b[f], t);
+  return o;
+}
+const V = (x, y, z) => new T.Vector3(x, y, z);
+function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; }
+
+function makeEnv(renderer) {
+  const s = new T.Scene();
+  const room = new T.Mesh(new T.BoxGeometry(30, 14, 30), new T.MeshBasicMaterial({ color: 0x0b0b0d, side: T.BackSide }));
+  room.position.y = 6; s.add(room);
+  const panel = (w, h, k, pos, rot, col = 0xffffff) => { const m = new T.MeshBasicMaterial({ color: col }); m.color.multiplyScalar(k); const p = new T.Mesh(new T.PlaneGeometry(w, h), m); p.position.set(...pos); p.rotation.set(...rot); s.add(p); };
+  panel(18, 2.4, 7, [0, 12.9, 0], [Math.PI / 2, 0, 0]);
+  panel(12, 1.2, 4, [0, 12.9, 4.5], [Math.PI / 2, 0, 0]);
+  panel(12, 1.2, 4, [0, 12.9, -4.5], [Math.PI / 2, 0, 0]);
+  panel(7, 5, 2.6, [-14.9, 4, 0], [0, Math.PI / 2, 0]);
+  panel(7, 5, 2.6, [14.9, 4, 0], [0, -Math.PI / 2, 0]);
+  panel(14, 2.5, 1.6, [0, 3, -14.9], [0, 0, 0]);
+  panel(14, 2.5, 1.3, [0, 3, 14.9], [0, Math.PI, 0]);
+  const pm = new T.PMREMGenerator(renderer);
+  const rt = pm.fromScene(s, .035);
+  pm.dispose();
+  return rt.texture;
+}
+
+/* dequantize a glTF geometry into plain float attributes so it can be baked and split */
+function deq(g) {
+  const o = new T.BufferGeometry();
+  for (const k in g.attributes) {
+    const a = g.attributes[k], n = a.count, s = a.itemSize, arr = new Float32Array(n * s);
+    for (let i = 0; i < n; i++) { arr[i * s] = a.getX(i); if (s > 1) arr[i * s + 1] = a.getY(i); if (s > 2) arr[i * s + 2] = a.getZ(i); if (s > 3) arr[i * s + 3] = a.getW(i); }
+    o.setAttribute(k, new T.BufferAttribute(arr, s));
+  }
+  if (g.index) o.setIndex(new T.BufferAttribute(Uint32Array.from(g.index.array), 1));
+  else { const ix = new Uint32Array(o.attributes.position.count); for (let i = 0; i < ix.length; i++) ix[i] = i; o.setIndex(new T.BufferAttribute(ix, 1)); }
+  return o;
+}
+const classOf = n =>
+  /windows_Glass|Lights_Glass|Windows_Stickers/i.test(n) ? 'glass' :
+  /Tyre|Rim_Inst|Brake_Disc/i.test(n) ? 'wheel' :
+  /Caliper/i.test(n) ? 'caliper' :
+  /Engine/i.test(n) ? 'pow' :
+  /Interior_Chassis|Suspension/i.test(n) ? 'tub' :
+  /Seat|Steering|Cockpit|Pedals|Interior_Details|Interior_Stickers|Net_Share|stitches|Interactive_Lights/i.test(n) ? 'int' : 'body';
+
+async function boot3D() {
+  const canvas = $('#gl');
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
+  renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  renderer.outputColorSpace = T.SRGBColorSpace;
+  const scene = new T.Scene();
+  scene.environment = makeEnv(renderer);
+  const key = new T.DirectionalLight(0xffffff, 1.3); key.position.set(3, 7, 4); scene.add(key);
+  const rimL = new T.DirectionalLight(0xffffff, .7); rimL.position.set(-5, 3, -4); scene.add(rimL);
+  setLd(10, 'Baixando o modelo 3D');
+
+  /* the model ships as base64 text (a served file type); decode it here, no network or wasm needed after the download */
+  const res = await fetch('car.txt');
+  if (!res.ok) throw new Error('arquivo do modelo respondeu ' + res.status);
+  const total = +res.headers.get('content-length') || 0, reader = res.body.getReader(), chunks = [];
+  let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read(); if (done) break;
+    chunks.push(value); got += value.length;
+    const mb = (got / 1048576).toFixed(1).replace('.', ',');
+    setLd(total ? 10 + 65 * got / total : 40, total ? `${mb} de ${(total / 1048576).toFixed(1).replace('.', ',')} MB` : `${mb} MB recebidos`);
+  }
+  setLd(78, 'Abrindo o arquivo');
+  await new Promise(r => setTimeout(r, 0));
+  const text = new TextDecoder().decode(await new Blob(chunks).arrayBuffer()).trim();
+  const bin = atob(text), u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  const loader = new GLTFLoader();
+  const gltf = await new Promise((ok, fail) => loader.parse(u8.buffer, '', ok, fail));
+  setLd(82, 'Separando as peças');
+  await new Promise(r => setTimeout(r, 0));
+
+  /* flatten every mesh into world space, then regroup by layer */
+  gltf.scene.updateMatrixWorld(true);
+  const box = new T.Box3().setFromObject(gltf.scene), cx = (box.min.x + box.max.x) / 2, cz = (box.min.z + box.max.z) / 2;
+  const shift = new T.Matrix4().makeTranslation(-cx, -box.min.y, -cz);
+  const car = new T.Group(), L = { glass: new T.Group(), body: new T.Group(), int: new T.Group(), tub: new T.Group(), pow: new T.Group() };
+  car.add(L.glass, L.body, L.int, L.tub, L.pow); scene.add(car);
+  const wheelParts = [], mats = new Set();
+  gltf.scene.traverse(o => {
+    if (!o.isMesh) return;
+    const g = deq(o.geometry); g.applyMatrix4(new T.Matrix4().multiplyMatrices(shift, o.matrixWorld));
+    const m = o.material, c = classOf(m.name || ''); mats.add(m);
+    if (/Livery/i.test(m.name)) liveries.push({ m, map: m.map, color: m.color.clone(), metalness: m.metalness, roughness: m.roughness, cc: m.clearcoat || 0, ccr: m.clearcoatRoughness || 0 });
+    if (c === 'wheel' || c === 'caliper') wheelParts.push({ g, m, c });
+    else L[c].add(new T.Mesh(g, m));
+  });
+  /* bounding box of the vertices an index actually uses (computeBoundingBox would read the whole shared attribute) */
+  const idxBox = g => { const b = new T.Box3(), p = g.attributes.position, ix = g.index.array, t = new T.Vector3(); for (let i = 0; i < ix.length; i++) b.expandByPoint(t.fromBufferAttribute(p, ix[i])); return b; };
+  /* split wheel parts into four corners */
+  const corners = {};
+  const cornerKey = (x, z) => (x > 0 ? 'F' : 'R') + (z > 0 ? 'L' : 'R');
+  const parts = [];
+  for (const wp of wheelParts) {
+    const pos = wp.g.attributes.position, idx = wp.g.index.array, buckets = {};
+    for (let t = 0; t < idx.length; t += 3) {
+      const a = idx[t], b = idx[t + 1], c = idx[t + 2];
+      const k = cornerKey((pos.getX(a) + pos.getX(b) + pos.getX(c)) / 3, (pos.getZ(a) + pos.getZ(b) + pos.getZ(c)) / 3);
+      (buckets[k] = buckets[k] || []).push(a, b, c);
+    }
+    for (const k in buckets) {
+      const g = new T.BufferGeometry();
+      for (const n in wp.g.attributes) g.setAttribute(n, wp.g.attributes[n]);
+      g.setIndex(new T.BufferAttribute(Uint32Array.from(buckets[k]), 1));
+      g.boundingBox = idxBox(g);
+      parts.push({ k, g, m: wp.m, c: wp.c, tyre: /Tyre/i.test(wp.m.name) });
+    }
+  }
+  for (const p of parts) if (p.tyre) { const c = new T.Vector3(); p.g.boundingBox.getCenter(c); corners[p.k] = { c }; }
+  const wheels = [];
+  for (const k in corners) {
+    const w = corners[k], g = new T.Group(), spin = new T.Group();
+    g.position.copy(w.c); g.add(spin); L.tub.add(g);
+    Object.assign(w, { g, spin, base: w.c.z, front: k[0] === 'F', cal: new T.Object3D() });
+    g.add(w.cal); wheels.push(w);
+  }
+  for (const p of parts) {
+    const w = corners[p.k]; if (!w) continue;
+    const box0 = p.g.boundingBox; p.g = p.g.clone(); p.g.translate(-w.c.x, -w.c.y, -w.c.z);
+    const mesh = new T.Mesh(p.g, p.m);
+    if (p.c === 'caliper') { w.g.add(mesh); box0.getCenter(w.cal.position).sub(w.c); }
+    else w.spin.add(mesh);
+  }
+  for (const m of mats) { m.base = m.opacity; m.baseDW = m.depthWrite; m.baseT = m.transparent; }
+  setPaint(paintId);
+
+  /* ground, contact shadow, speed streaks */
+  const groundTex = canvasTex(256, 256, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,.075)'); gr.addColorStop(.45, 'rgba(255,255,255,.025)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  const groundM = new T.MeshBasicMaterial({ map: groundTex, transparent: true, depthWrite: false });
+  const ground = new T.Mesh(new T.PlaneGeometry(18, 18), groundM); ground.rotation.x = -Math.PI / 2; scene.add(ground);
+  const shTex = canvasTex(256, 128, (g, w, h) => { g.translate(w / 2, h / 2); g.scale(1, h / w); const gr = g.createRadialGradient(0, 0, 0, 0, 0, w / 2); gr.addColorStop(0, 'rgba(0,0,0,.92)'); gr.addColorStop(.55, 'rgba(0,0,0,.6)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, w / 2, 0, Math.PI * 2); g.fill(); });
+  const shM = new T.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false });
+  const shadow = new T.Mesh(new T.PlaneGeometry(5.8, 2.9), shM); shadow.rotation.x = -Math.PI / 2; shadow.position.y = .003; scene.add(shadow);
+  const SLN = 44, slGeo = new T.PlaneGeometry(1, .016); slGeo.rotateX(-Math.PI / 2);
+  const slM = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending });
+  const streaks = new T.InstancedMesh(slGeo, slM, SLN), sd = [], dum = new T.Object3D(), scol = new T.Color();
+  for (let i = 0; i < SLN; i++) { const sg = Math.random() < .5 ? -1 : 1; sd.push({ x: (Math.random() * 2 - 1) * 9, z: sg * (1.2 + Math.random() * 2.3), l: .3 + Math.random() * 1.1 }); }
+  scene.add(streaks);
+  const cam = new T.PerspectiveCamera(30, 1, .1, 120);
+
+  /* anchors (car space: front +x, up +y, left +z) */
+  const anchor = (parent, p) => { const o = new T.Object3D(); o.position.copy(p); parent.add(o); return o; };
+  const bb = new T.Box3().setFromObject(car), hx = bb.max.x;
+  const fl = corners.FL || wheels[0];
+  const callouts = [
+    { text: 'Farol de LED', o: anchor(L.body, V(hx - .38, .6, .76)), win: [.0, .26], dx: 40, dy: -70, m: ['r', -60] },
+    { text: 'Splitter de carbono', o: anchor(L.body, V(hx - .12, .12, .5)), win: [.0, .26], dx: 50, dy: 50, m: ['r', 55] },
+    { text: 'Disco de 390 mm', o: fl.cal, win: [.3, .52], dx: 40, dy: 70, m: ['r', 60] },
+    { text: 'Roda forjada de 18"', o: anchor(fl.g, V(0, .18, .12)), win: [.3, .52], dx: 30, dy: -95, m: ['r', -75] },
+    { text: 'Asa traseira', o: anchor(L.body, V(bb.min.x + .3, 1.2, 0)), win: [.32, .86], dx: 40, dy: -70, m: ['l', -70] },
+    { text: 'Difusor', o: anchor(L.body, V(bb.min.x + .08, .22, -.35)), win: [.62, .92], dx: -40, dy: 60, m: ['l', 55] },
+    { text: 'Câmbio no eixo traseiro', o: (corners.RR ? anchor(L.pow, V(corners.RR.c.x, .4, 0)) : anchor(L.pow, V(-1.2, .4, 0))), win: [.62, .92], dx: -60, dy: -60, m: ['r', -50] }
+  ];
+  const layerBox = g => { const b = new T.Box3().setFromObject(g), c = new T.Vector3(); b.getCenter(c); return V(c.x, b.max.y, c.z); };
+  const layers = [
+    { text: 'Vidros', o: anchor(L.glass, layerBox(L.glass)) },
+    { text: 'Carroceria', o: anchor(L.body, V(1.4, .95, .9)) },
+    { text: 'Cockpit', o: anchor(L.int, layerBox(L.int)) },
+    { text: 'Gaiola e suspensão', o: anchor(L.tub, layerBox(L.tub)) },
+    { text: 'Motor e transmissão', o: anchor(L.pow, V(.9, .7, 0)) },
+    { text: 'Rodas', o: corners.FR ? anchor(corners.FR.g, V(0, .38, 0)) : anchor(L.tub, V(1.4, .7, -1)) }
+  ];
+
+  /* blueprint lines, built lazily */
+  const bpMat = new T.LineBasicMaterial({ color: 0xd6ecff, transparent: true, opacity: 0, depthTest: false, depthWrite: false });
+  const lines = []; let linesBuilt = false, linesBusy = false;
+  function buildLines() {
+    if (linesBuilt || linesBusy) return; linesBusy = true;
+    const todo = []; car.traverse(o => { if (o.isMesh) todo.push(o); });
+    const step = () => {
+      const t0 = performance.now();
+      while (todo.length && performance.now() - t0 < 12) {
+        const o = todo.pop(), l = new T.LineSegments(new T.EdgesGeometry(o.geometry, 32), bpMat);
+        l.renderOrder = 10; o.add(l); lines.push(l);
+      }
+      if (todo.length) setTimeout(step, 0); else { linesBuilt = true; linesBusy = false; }
+    };
+    step();
+  }
+
+  /* overlay */
+  const ov = $('#ov'), tags = $('#tags');
+  const mk = (text, cls) => { const el = document.createElement('div'); el.className = 'tag ' + cls; el.textContent = text; tags.appendChild(el); const ln = document.createElementNS(NS, 'line'); ov.appendChild(ln); const dot = document.createElementNS(NS, 'circle'); dot.setAttribute('r', 3.5); ov.appendChild(dot); return { el, ln, dot, shown: true, w: 0 }; };
+  for (const c of callouts) Object.assign(c, mk(c.text, ''));
+  for (const c of layers) Object.assign(c, mk(c.text, 'lay'));
+  const wb = corners.FL && corners.RL ? [corners.RL.c.x, corners.FL.c.x] : [-1.23, 1.4];
+  const DIMS = [
+    { a: V(bb.min.x, 0, 1.45), b: V(bb.max.x, 0, 1.45), text: '4.746 mm' },
+    { a: V(bb.max.x + .45, 0, bb.min.z), b: V(bb.max.x + .45, 0, bb.max.z), text: '~2.050 mm' },
+    { a: V(wb[0], 0, -1.45), b: V(wb[1], 0, -1.45), text: '2.630 mm entre-eixos' }
+  ];
+  for (const d of DIMS) { d.el = document.createElement('div'); d.el.className = 'tag dm'; d.el.textContent = d.text; tags.appendChild(d.el); d.p = document.createElementNS(NS, 'path'); d.p.setAttribute('class', 'dl'); d.p.setAttribute('fill', 'none'); ov.appendChild(d.p); }
+  const v = new T.Vector3();
+  const proj = (o, local) => { if (local) v.copy(local).applyMatrix4(car.matrixWorld); else o.getWorldPosition(v); v.project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H, v.z < 1]; };
+  const hide = c => { if (c.shown) { c.el.style.opacity = 0; c.ln.style.opacity = 0; c.dot.style.opacity = 0; c.shown = false; } };
+  function placeTag(c, op) {
+    if (op < .01) return hide(c);
+    const [x, y, ok] = proj(c.o); if (!ok) return hide(c);
+    if (!c.w) c.w = c.el.offsetWidth;
+    let dx = c.dx, dy = c.dy, lx, ly, left;
+    if (W < 760 && c.m) {
+      ly = y + c.m[1];
+      if (c.m[0] === 'l') { left = 12; lx = 12 + c.w; } else { left = W - 12 - c.w; lx = left; }
+    } else {
+      if (dx > 0 && x + dx + c.w > W - 8) dx = -Math.abs(dx);
+      if (dx < 0 && x + dx - c.w < 8) dx = Math.abs(dx);
+      lx = x + dx; ly = y + dy; left = dx < 0 ? lx - c.w : lx;
+    }
+    c.el.style.transform = `translate(${left.toFixed(1)}px,${(ly - 15).toFixed(1)}px)`;
+    c.el.style.opacity = op; c.ln.style.opacity = op; c.dot.style.opacity = op;
+    c.ln.setAttribute('x1', x); c.ln.setAttribute('y1', y); c.ln.setAttribute('x2', lx); c.ln.setAttribute('y2', ly);
+    c.dot.setAttribute('cx', x); c.dot.setAttribute('cy', y); c.shown = true;
+  }
+
+  const cur = { ...KF[0] };
+  let last = performance.now(), time = 0, first = true;
+  function resize() { W = innerWidth; H = innerHeight; renderer.setSize(W, H, false); cam.aspect = W / H; ov.setAttribute('viewBox', `0 0 ${W} ${H}`); measure(); for (const c of [...callouts, ...layers]) c.w = 0; }
+  addEventListener('resize', resize); resize();
+  document.fonts && document.fonts.ready.then(() => { measure(); for (const c of [...callouts, ...layers]) c.w = 0; });
+  const bpg = $('#bpg'), groups = [L.glass, L.body, L.int, L.tub, L.pow];
+  const exOff = [3.4, 2.3, 1.2, 0, -.6];
+  let hidden = false;
+  setTimeout(buildLines, 2500);
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(.05, (now - last) / 1000); last = now; time += dt;
+    tickLaunch(dt); tickAudio();
+    const covered = SEC.ficha && scrollY + 1 >= SEC.ficha.top;
+    if (covered !== hidden) { hidden = covered; canvas.style.visibility = ov.style.visibility = tags.style.visibility = covered ? 'hidden' : 'visible'; }
+    if (covered && !first) return;
+    const tg = poseAt(scrollY), k = first ? 1 : 1 - Math.exp(-dt * (reduce ? 30 : 5.5));
+    for (const f of FIELDS) cur[f] += (tg[f] - cur[f]) * k;
+    first = false;
+    const mob = W < 760, aspect = W / H, dm = Math.max(1, 1.38 / aspect);
+    const spinA = reduce ? 0 : cur.spin * Math.sin(time * .22) * .45;
+    const az = cur.az * D2R + spinA, el = cur.el * D2R, d = cur.d * dm;
+    cam.position.set(Math.cos(el) * Math.sin(az) * d, cur.ty + Math.sin(el) * d, Math.cos(el) * Math.cos(az) * d);
+    cam.lookAt(0, cur.ty, 0);
+    cam.fov = cur.fov;
+    cam.setViewOffset(W, H, -(mob ? cur.mx : cur.sx) * W, -(mob ? cur.my : cur.sy) * H, W, H);
+    cam.updateProjectionMatrix();
+    const ex = cur.ex;
+    groups.forEach((g, i) => { g.position.y = exOff[i] * sstep(i * .05, .72 + i * .05, ex); });
+    const eW = sstep(.1, .8, ex);
+    for (const w of wheels) w.g.position.z = w.base + Math.sign(w.base) * .6 * eW;
+    if (cur.bp > .2 || ex > .2) buildLines();
+    const run = LS.mode === 'run', q = run ? clamp(LS.t / LS.tgt) : 1;
+    const wv = LS.spd / 3.6 / .357;
+    for (const w of wheels) { const extra = !w.front && run && LS.lr > 6800 && q < .4 ? 32 : 0; w.spin.rotation.z -= (wv + extra) * dt; }
+    const rpmN = LS.rpm / MAXR, holding = LS.mode === 'hold';
+    const shake = reduce ? 0 : (holding ? .0025 * rpmN : run ? .0015 : 0);
+    car.position.y = .55 * sstep(0, 1, ex) + (shake ? Math.sin(time * 70) * shake * .6 : 0);
+    car.rotation.z = (run ? .012 * (1 - q) : 0) + (shake ? Math.sin(time * 53) * shake : 0);
+    const sp = LS.spd / 3.6;
+    for (let i = 0; i < SLN; i++) { const s = sd[i]; s.x -= sp * dt * .9; if (s.x < -9) s.x += 18; dum.position.set(s.x, .005, s.z); dum.scale.set(s.l * (.3 + sp / 30), 1, 1); dum.updateMatrix(); streaks.setMatrixAt(i, dum.matrix); streaks.setColorAt(i, scol.setScalar(sstep(-3.6, -1.8, s.x) * (1 - sstep(5, 8, s.x)))); }
+    streaks.instanceMatrix.needsUpdate = true; if (streaks.instanceColor) streaks.instanceColor.needsUpdate = true;
+    const bp = cur.bp;
+    bpg.style.opacity = bp.toFixed(3);
+    for (const m of mats) { m.transparent = m.baseT || bp > .002; m.opacity = m.base * (1 - bp); m.depthWrite = bp < .6 && m.baseDW; }
+    bpMat.opacity = bp;
+    const lv = bp > .01;
+    for (const l of lines) l.visible = lv;
+    slM.opacity = clamp(LS.spd / 50) * .45 * (1 - bp);
+    groundM.opacity = (1 - bp) * (1 - .7 * ex);
+    shM.opacity = (1 - bp) * (1 - .85 * ex);
+    car.updateMatrixWorld();
+    renderer.render(scene, cam);
+    const pd = SEC.detalhes ? secP('detalhes') : -1;
+    if (pd >= 0 && pd <= 1) setBeat(pd < .32 ? 0 : pd < .64 ? 1 : 2);
+    for (const c of callouts) placeTag(c, sstep(c.win[0], c.win[0] + .06, pd) * (1 - sstep(c.win[1] - .06, c.win[1], pd)) * (1 - bp) * (1 - ex));
+    const lop = W < 760 ? 0 : sstep(.75, .95, ex);
+    layers.forEach((c, i) => { c.dx = i % 2 ? -60 : 60; c.dy = -22; c.m = [i % 2 ? 'l' : 'r', -8]; placeTag(c, lop); });
+    for (const dmn of DIMS) {
+      if (bp < .3) { if (dmn.on !== false) { dmn.el.style.opacity = 0; dmn.p.style.opacity = 0; dmn.on = false; } continue; }
+      const [x1, y1] = proj(null, dmn.a), [x2, y2] = proj(null, dmn.b);
+      const Ln = Math.hypot(x2 - x1, y2 - y1) || 1, nx = -(y2 - y1) / Ln * 7, ny = (x2 - x1) / Ln * 7, op = sstep(.3, .9, bp);
+      dmn.p.setAttribute('d', `M${x1} ${y1}L${x2} ${y2}M${x1 - nx} ${y1 - ny}L${x1 + nx} ${y1 + ny}M${x2 - nx} ${y2 - ny}L${x2 + nx} ${y2 + ny}`);
+      dmn.p.style.opacity = op; dmn.on = true;
+      dmn.el.style.opacity = op;
+      dmn.el.style.transform = `translate(${((x1 + x2) / 2).toFixed(1)}px,${((y1 + y2) / 2).toFixed(1)}px) translate(-50%,-50%)`;
+    }
+  }
+  setLd(96, 'Montando a cena');
+  requestAnimationFrame(t => { last = t; frame(t); intro(); window.__ready = true; });
+}
+
+measure();
+boot3D().catch(err => {
+  console.error(err);
+  document.documentElement.classList.add('no3d');
+  ldPct.textContent = 'Não deu para carregar o 3D (' + String(err && err.message || err).slice(0, 120) + '). O resto da página continua funcionando.';
+  addEventListener('resize', measure);
+  const loop = t => { requestAnimationFrame(loop); const dt = Math.min(.05, (t - (loop.l || t)) / 1000); loop.l = t; tickLaunch(dt); tickAudio(); const pd = secP('detalhes'); if (pd >= 0 && pd <= 1) setBeat(pd < .32 ? 0 : pd < .64 ? 1 : 2); };
+  requestAnimationFrame(loop);
+  setTimeout(intro, 4500);
+});
+</script>
+</body>
+</html>
